@@ -21,22 +21,14 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: Prepare signing key
-        env:
-          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
-        run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/homnay.jks"
-            echo "KEYSTORE_FILE=$RUNNER_TEMP/homnay.jks" >> "$GITHUB_ENV"
-            echo "SIGNED=1" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Chưa có secret KEYSTORE_B64: APK ký bằng khoá debug tạm thời và KHÔNG tạo bản phát hành, để Obtainium không cài nhầm bản khác chữ ký"
-          fi
       - name: Build release APK
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          # Khoá ký nằm trong repo (signing/homnay.jks) theo lựa chọn của chủ repo, để build và phát hành tự động
+          # mà không cần GitHub Secrets. Cùng một khoá cho mọi bản nên Obtainium cập nhật đè được.
+          KEYSTORE_FILE: ${{ github.workspace }}/signing/homnay.jks
+          KEYSTORE_PASSWORD: w9kDtXt2FTlCCJBAaZZ4RTGiPmSd_HG-
+          KEY_ALIAS: homnay
+          KEY_PASSWORD: w9kDtXt2FTlCCJBAaZZ4RTGiPmSd_HG-
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
           chmod +x gradlew
@@ -48,7 +40,6 @@ jobs:
           name: hom-nay-apk
           path: out/*.apk
       - name: Publish GitHub Release
-        if: env.SIGNED == '1'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}

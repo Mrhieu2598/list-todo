@@ -26,7 +26,7 @@ Thêm widget: trong app, thẻ Tổng quan > "Đặt cỡ lớn"/"Đặt cỡ nh
 1. Trong Obtainium bấm **Add App**, dán `https://github.com/Mrhieu2598/list-todo`, bấm Add.
 2. Obtainium tải APK từ mục Releases. Mỗi lần có commit mới lên nhánh `main`, GitHub Actions tự build và tạo bản phát hành mới, Obtainium sẽ báo cập nhật.
 
-Bản phát hành được ký bằng một khoá cố định (GitHub Secrets `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) để bản mới cài đè được bản cũ.
+Bản phát hành được ký bằng một khoá cố định nằm trong repo (`signing/homnay.jks`, mật khẩu trong workflow) để bản mới cài đè được bản cũ. Khoá này công khai, chỉ dùng cho app cá nhân.
 
 ## Mở bằng Android Studio
 
