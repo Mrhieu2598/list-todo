@@ -1,0 +1,58 @@
+name: Build and release APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/homnay.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/homnay.jks" >> "$GITHUB_ENV"
+            echo "SIGNED=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Chưa có secret KEYSTORE_B64: APK ký bằng khoá debug tạm thời và KHÔNG tạo bản phát hành, để Obtainium không cài nhầm bản khác chữ ký"
+          fi
+      - name: Build release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          chmod +x gradlew
+          ./gradlew assembleRelease --stacktrace
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/hom-nay-1.0.${BUILD_NUMBER}.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hom-nay-apk
+          path: out/*.apk
+      - name: Publish GitHub Release
+        if: env.SIGNED == '1'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Hôm nay 1.0.${{ github.run_number }}
+          body: Bản build tự động từ commit ${{ github.sha }}.
+          files: out/*.apk
+          make_latest: true

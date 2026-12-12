@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hôm nay</string>
+    <string name="w_small">Tiến độ hôm nay</string>
+    <string name="w_large">Việc hôm nay</string>
+    <string name="wd_small">Vòng tiến độ các việc hôm nay</string>
+    <string name="wd_large">Tiến độ, việc kế tiếp có thể tick ngay, và 7 ngày qua</string>
+</resources>
