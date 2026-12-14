@@ -9,6 +9,7 @@
 - **Danh sách chia nhóm**: Quá hạn, Hôm nay, Sắp tới, Không có hạn, Đã xong (thu gọn được).
 - Mỗi việc có ưu tiên (chấm màu), nhãn, ghi chú, việc con. Tìm kiếm và lọc theo nhãn.
 - Tick xong, xoá, sửa đều có **Hoàn tác**.
+- **Sắp tới**: dải 14 ngày tới (chạm một ngày để nhảy tới), lịch việc theo từng ngày từ ngày mai trở đi.
 - **Tổng quan**: vòng tiến độ hôm nay, 3 việc kế tiếp (tick ngay), cảnh báo quá hạn, cột 7 ngày, chuỗi ngày làm việc.
 - Chế độ tối tự động theo máy.
 

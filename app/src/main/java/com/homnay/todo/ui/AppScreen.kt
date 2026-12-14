@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.DonutLarge
 import androidx.compose.material3.Icon
@@ -68,14 +69,16 @@ fun AppScreen(repo: Repo) {
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Rounded.DonutLarge, null) }, label = { Text("Tổng quan") })
-                NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Rounded.Checklist, null) }, label = { Text("Danh sách") })
+                NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Rounded.CalendarMonth, null) }, label = { Text("Sắp tới") })
+                NavigationBarItem(tab == 2, { tab = 2 }, { Icon(Icons.Rounded.Checklist, null) }, label = { Text("Danh sách") })
             }
         },
         snackbarHost = { SnackbarHost(snack) },
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             when (tab) {
-                0 -> Overview(tasks, today, onToggle = toggle, onSeeOverdue = { tab = 1 }, onSeeAll = { tab = 1 })
+                0 -> Overview(tasks, today, onToggle = toggle, onSeeOverdue = { tab = 2 }, onSeeAll = { tab = 2 })
+                1 -> Upcoming(tasks, today, onToggle = toggle, onOpen = { editingId = it.id })
                 else -> ListScreen(
                     tasks, today,
                     onAdd = { repo.add(it) },
